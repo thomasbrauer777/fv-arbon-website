@@ -209,7 +209,7 @@
         <h2>Online-Beitrittsgesuch</h2>
         <p>Fülle das Gesuch aus, um die Aufnahme in den Fischer-Verein Arbon zu beantragen. Felder mit * sind Pflichtfelder.</p>
         <div class="card" style="margin-top: 1.5rem;">
-          <form class="beitritt-form" name="beitrittsgesuch" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/beitritt-danke.html">
+          <form class="beitritt-form" name="beitrittsgesuch" method="POST" data-netlify="true" data-netlify-recaptcha="true" netlify-honeypot="bot-field" action="/beitritt-danke.html">
             <input type="hidden" name="form-name" value="beitrittsgesuch">
             <p hidden><label>Dieses Feld leer lassen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
@@ -275,6 +275,8 @@
               <span>Ich beantrage die Mitgliedschaft und bestätige die Richtigkeit meiner Angaben. *</span>
             </label>
             <p class="meta">Deine Angaben werden zur Bearbeitung deines Beitrittsgesuchs über Netlify übermittelt. Weitere Informationen findest du in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+            <div data-netlify-recaptcha="true"></div>
+            <p class="meta">Zum Schutz vor Spam verwenden wir Google reCAPTCHA. Weitere Informationen findest du in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
             <button type="submit" class="btn btn-primary">Beitrittsgesuch absenden</button>
           </form>
         </div>
