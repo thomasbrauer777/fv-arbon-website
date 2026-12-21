@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const { calculate } = require('../assets/js/fischerhaus-pricing');
 const { validate, sendReservation, handler } = require('../netlify/functions/submission-created');
 
@@ -33,6 +34,15 @@ const smtp = {
   SMTP_PASSWORD: 'test-password',
   SMTP_FROM: 'sender@example.org',
 };
+
+test('PDF-Erstellung funktioniert ohne experimentelles require(ESM)', () => {
+  execFileSync(process.execPath, [
+    '--no-experimental-require-module',
+    '-e',
+    `const f = require('./netlify/functions/submission-created');
+     f.makePdf(f.validate(${JSON.stringify(application())})).catch((error) => { console.error(error); process.exitCode = 1; });`,
+  ]);
+});
 
 test('externe Privatpersonen und Vereine haben dieselben Preise', () => {
   for (const kitchen of ['ohne', 'mit']) {

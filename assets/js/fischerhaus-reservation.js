@@ -7,7 +7,16 @@
   const price = document.getElementById('reservation-preis');
   const priceField = document.getElementById('reservation-preisaufstellung');
   const priceAccepted = document.getElementById('reservation-preis-akzeptiert');
+  const requestDate = document.getElementById('reservation-bestaetigungsdatum');
   const submit = document.getElementById('reservation-submit');
+
+  function updateRequestDate() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).formatToParts(new Date());
+    const date = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+    requestDate.value = `${date.year}-${date.month}-${date.day}`;
+  }
 
   function updatePrice() {
     priceAccepted.checked = false;
@@ -42,10 +51,13 @@
     field.addEventListener('change', updatePrice);
   }
   form.addEventListener('submit', (event) => {
+    updateRequestDate();
     if (!priceField.value) {
       event.preventDefault();
       price.textContent = 'Bitte zuerst die Kosten berechnen.';
     }
   });
+  window.addEventListener('focus', updateRequestDate);
+  updateRequestDate();
   updatePrice();
 })();

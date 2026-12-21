@@ -1,7 +1,6 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const nodemailer = require('nodemailer');
-const PDFDocument = require('pdfkit');
 const { calculate } = require('../../assets/js/fischerhaus-pricing');
 
 const formName = 'fischerhaus-reservation';
@@ -98,7 +97,8 @@ function validate(data) {
   };
 }
 
-function makePdf(data) {
+async function makePdf(data) {
+  const { default: PDFDocument } = await import('pdfkit');
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ margin: 48, info: { Title: 'Reservationsanfrage Fischerhaus' } });
     const chunks = [];
