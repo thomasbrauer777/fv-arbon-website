@@ -22,6 +22,10 @@
     .reservation-confirm { display: flex; align-items: flex-start; gap: 0.5rem; }
     .reservation-price { padding: 1rem; border: 1px solid var(--color-primary-light); border-radius: 10px; }
     .reservation-price p { margin: 0.35rem 0; }
+    .reservation-price-list { margin: 0.75rem 0; }
+    .reservation-price-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.3rem 0; }
+    .reservation-price-row dd { margin: 0; white-space: nowrap; }
+    .reservation-price-total { border-top: 1px solid rgba(255,255,255,0.2); margin-top: 0.4rem; padding-top: 0.6rem; font-weight: 700; }
     .reservation-form button { justify-self: start; cursor: pointer; font: inherit; }
     .reservation-form button:disabled { opacity: 0.5; cursor: not-allowed; }
     [hidden] { display: none !important; }
@@ -141,7 +145,7 @@
         <h2>Fischerhaus online anfragen</h2>
         <p><strong>Diese Anfrage ist keine verbindliche Miete. Die Miete wird erst durch ausdrückliche Freigabe des Vereins bindend.</strong> Anfragen sind gemäss Reglement mindestens drei Wochen vor dem Anlass einzureichen. Felder mit * sind Pflichtfelder.</p>
         <div class="card" style="margin-top: 1.5rem;">
-          <form class="reservation-form" name="fischerhaus-reservation" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/fischerhaus-danke.html">
+          <form class="reservation-form" name="fischerhaus-reservation" method="POST" data-netlify="true" data-netlify-recaptcha="true" netlify-honeypot="bot-field" action="/fischerhaus-danke.html">
             <input type="hidden" name="form-name" value="fischerhaus-reservation">
             <input type="hidden" name="preisaufstellung" id="reservation-preisaufstellung">
             <p hidden><label>Dieses Feld leer lassen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
@@ -237,9 +241,8 @@
 
             <div class="reservation-price" aria-live="polite">
               <h3>Kostenübersicht</h3>
-              <p id="reservation-preis">Bitte Mietkategorie, Küchenbenutzung und Anzahl Gedecke wählen.</p>
-              <p>Zusätzlich können insbesondere Verpflegung, Getränke, Zapfengeld, Holz, Gas, zusätzliche Reinigung, Schäden oder ein Depot gemäss Reglement anfallen. Die definitive Rechnung wird nach dem Anlass erstellt.</p>
-              <p>Für externe Vereine und Privatpersonen werden CHF 3.– ohne bzw. CHF 5.– mit Küchenbenutzung pro Gedeck berechnet.</p>
+              <div id="reservation-preis">Bitte Mietkategorie, Küchenbenutzung und Anzahl Gedecke wählen.</div>
+              <p>Die definitive Abrechnung erfolgt gemäss Benutzungsreglement; zusätzliche Kosten können anfallen.</p>
             </div>
             <label class="reservation-confirm">
               <input id="reservation-preis-akzeptiert" type="checkbox" name="preis-akzeptiert" value="Ja" required>
@@ -264,6 +267,8 @@
               </div>
             </div>
             <p class="meta">Deine Angaben werden zur Bearbeitung der Reservationsanfrage über Netlify verarbeitet und per E-Mail über Hoststar an dich und den Präsidenten gesendet. Weitere Informationen findest du in der <a href="datenschutz.html">Datenschutzerklärung</a>. Der Hausobmann informiert dich über eine gegebenenfalls erforderliche Unterzeichnung der Vereinbarung.</p>
+            <div data-netlify-recaptcha="true"></div>
+            <p class="meta">Zum Schutz vor Spam verwenden wir Google reCAPTCHA. Weitere Informationen findest du in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
             <noscript><p>Für die Preisberechnung und das Absenden ist JavaScript erforderlich. Bitte kontaktiere andernfalls den Hausobmann.</p></noscript>
             <button type="submit" class="btn btn-primary" id="reservation-submit" disabled>Reservationsanfrage absenden</button>
           </form>

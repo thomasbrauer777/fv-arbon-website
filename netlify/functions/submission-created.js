@@ -1,7 +1,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const nodemailer = require('nodemailer');
-const { calculate } = require('../../assets/js/fischerhaus-pricing');
+const { breakdown, calculate, lines } = require('../../assets/js/fischerhaus-pricing');
 
 const formName = 'fischerhaus-reservation';
 const president = 'praesident@fv-arbon.ch';
@@ -19,8 +19,7 @@ const categories = {
   privat: 'Externe Privatperson',
 };
 const disclaimer = 'Die Miete wird erst durch ausdrückliche Freigabe des Vereins bindend. Diese Anfrage ist keine bestätigte Reservation.';
-const extras = 'Zusätzlich können Verpflegung, Getränke, Zapfengeld, Holz, Gas, zusätzliche Reinigung, Schäden oder ein Depot gemäss Reglement anfallen. Die definitive Rechnung wird nach dem Anlass erstellt.';
-const externalPriceNote = 'Für externe Vereine und Privatpersonen werden CHF 3.00 ohne bzw. CHF 5.00 mit Küchenbenutzung pro Gedeck berechnet.';
+const extras = 'Die definitive Abrechnung erfolgt gemäss Benutzungsreglement; zusätzliche Kosten können anfallen.';
 
 function field(data, name, { required = true, max = 200 } = {}) {
   const value = data[name];
@@ -74,7 +73,6 @@ function validate(data) {
 
   return {
     category: categories[category],
-    external: category === 'extern' || category === 'privat',
     name: field(data, 'name'),
     club: field(data, 'verein', { required: category === 'extern' }),
     role: field(data, 'funktion', { required: category === 'extern' }),
@@ -91,6 +89,7 @@ function validate(data) {
     remarks: field(data, 'bemerkungen', { required: false, max: 1500 }),
     billing: field(data, 'rechnungsadresse', { required: false, max: 1500 }),
     summary,
+    priceLines: lines(breakdown(category, kitchen, settings)),
     confirmationPlace: field(data, 'bestaetigungsort'),
     confirmationDate: dateField(data, 'bestaetigungsdatum'),
     confirmationName: field(data, 'bestaetigungsname'),
@@ -129,9 +128,9 @@ async function makePdf(data) {
     line('Bemerkungen / Wünsche', data.remarks);
     line('Abweichende Rechnungsadresse', data.billing);
     doc.moveDown().font('Helvetica-Bold').fontSize(13).text('Kosten und Bestätigung');
-    doc.font('Helvetica').fontSize(10).text(data.summary);
+    doc.font('Helvetica').fontSize(10);
+    for (const item of data.priceLines) line(item.label, item.value);
     doc.moveDown(0.5).text(extras);
-    if (data.external) doc.moveDown(0.5).text(externalPriceNote);
     doc.moveDown(0.5).text('Die angezeigte Kostenübersicht und das Benutzungsreglement wurden im Online-Formular akzeptiert.');
     doc.moveDown(0.5);
     line('Ort / Datum der Anfrage', `${data.confirmationPlace} / ${data.confirmationDate}`);
@@ -171,7 +170,7 @@ async function sendReservation(data, env = process.env, createTransport = nodema
     from: config.from,
     to: [president, reservation.email],
     subject: 'Fischerhaus: unverbindliche Reservationsanfrage',
-    text: `Guten Tag\n\nIm Anhang finden Sie die ausgefüllte Reservationsanfrage und das Benutzungsreglement.\n\n${disclaimer}\n\n${reservation.summary}\n${extras}${reservation.external ? `\n\n${externalPriceNote}` : ''}\n\nFischer-Verein Arbon`,
+    text: `Guten Tag\n\nIm Anhang finden Sie die ausgefüllte Reservationsanfrage und das Benutzungsreglement.\n\n${disclaimer}\n\n${reservation.priceLines.map((item) => `${item.label}: ${item.value}`).join('\n')}\n${extras}\n\nFischer-Verein Arbon`,
     attachments: [
       { filename: 'Reservationsanfrage-Fischerhaus.pdf', content: pdf, contentType: 'application/pdf' },
       { filename: 'Benutzungsreglement-Fischerhaus.pdf', content: regulation, contentType: 'application/pdf' },

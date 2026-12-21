@@ -33,16 +33,31 @@
       field.required = externalClub;
     }
 
-    const summary = window.fischerhausPricing.calculate(status.value, kitchen.value, settings.valueAsNumber);
-    if (!summary) {
+    const pricing = window.fischerhausPricing;
+    const breakdown = pricing.breakdown(status.value, kitchen.value, settings.valueAsNumber);
+    if (!breakdown) {
       price.textContent = 'Bitte Mietkategorie, Küchenbenutzung und Anzahl Gedecke wählen.';
       priceField.value = '';
       submit.disabled = true;
       return;
     }
 
-    price.textContent = summary;
-    priceField.value = summary;
+    const list = document.createElement('dl');
+    list.className = 'reservation-price-list';
+    const lines = pricing.lines(breakdown);
+    for (const [index, item] of lines.entries()) {
+      const row = document.createElement('div');
+      row.className = 'reservation-price-row';
+      if (index === lines.length - 1) row.classList.add('reservation-price-total');
+      const label = document.createElement('dt');
+      label.textContent = item.label;
+      const value = document.createElement('dd');
+      value.textContent = item.value;
+      row.append(label, value);
+      list.append(row);
+    }
+    price.replaceChildren(list);
+    priceField.value = pricing.calculate(status.value, kitchen.value, settings.valueAsNumber);
     submit.disabled = false;
   }
 

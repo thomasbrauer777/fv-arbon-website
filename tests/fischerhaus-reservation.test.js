@@ -1,7 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { calculate } = require('../assets/js/fischerhaus-pricing');
+const { readFileSync } = require('node:fs');
+const { breakdown, calculate, lines } = require('../assets/js/fischerhaus-pricing');
 const { validate, sendReservation, handler } = require('../netlify/functions/submission-created');
 
 function application() {
@@ -35,6 +36,14 @@ const smtp = {
   SMTP_FROM: 'sender@example.org',
 };
 
+test('Reservationsformular aktiviert Netlify reCAPTCHA zusätzlich zum Honeypot', () => {
+  const html = readFileSync('fischerhaus.html', 'utf8');
+  const form = html.match(/<form\b[^>]*name="fischerhaus-reservation"[\s\S]*?<\/form>/)?.[0];
+  assert.ok(form);
+  assert.match(form, /<form\b[^>]*data-netlify-recaptcha="true"[^>]*netlify-honeypot="bot-field"/);
+  assert.match(form, /<div data-netlify-recaptcha="true"><\/div>/);
+});
+
 test('PDF-Erstellung funktioniert ohne experimentelles require(ESM)', () => {
   execFileSync(process.execPath, [
     '--no-experimental-require-module',
@@ -50,6 +59,16 @@ test('externe Privatpersonen und Vereine haben dieselben Preise', () => {
   }
   assert.match(calculate('privat', 'mit', 10), /CHF 460\.00$/);
   assert.equal(calculate('privat', 'mit', 61), null);
+});
+
+test('stellt die Kostenpositionen und den Gesamtbetrag einzeln dar', () => {
+  assert.deepEqual(lines(breakdown('privat', 'mit', 10)), [
+    { label: 'Hausmiete', value: 'CHF 300.00' },
+    { label: 'Reinigung', value: 'CHF 100.00' },
+    { label: 'Entsorgung', value: 'CHF 10.00' },
+    { label: '10 Gedecke à CHF 5.00', value: 'CHF 50.00' },
+    { label: 'Berechneter Betrag', value: 'CHF 460.00' },
+  ]);
 });
 
 test('prüft Einwilligungen, Preis und Küchenbenutzung serverseitig', () => {
@@ -72,6 +91,9 @@ test('erstellt eine E-Mail an beide Empfänger mit beiden PDF-Anhängen', async 
   assert.deepEqual(message.to, ['praesident@fv-arbon.ch', 'anna@example.org']);
   assert.match(message.text, /erst durch ausdrückliche Freigabe des Vereins bindend/);
   assert.match(message.text, /CHF 460\.00/);
+  assert.match(message.text, /Hausmiete: CHF 300\.00\nReinigung: CHF 100\.00/);
+  assert.match(message.text, /Abrechnung erfolgt gemäss Benutzungsreglement/);
+  assert.doesNotMatch(message.text, /Für externe Vereine/);
   assert.deepEqual(message.attachments.map((file) => file.filename), [
     'Reservationsanfrage-Fischerhaus.pdf',
     'Benutzungsreglement-Fischerhaus.pdf',
