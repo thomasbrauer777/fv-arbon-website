@@ -5,6 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mitglied werden – Fischer-Verein Arbon</title>
   <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .beitritt-form { display: grid; gap: 1.25rem; max-width: 760px; }
+    .beitritt-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .beitritt-field { display: flex; flex-direction: column; gap: 0.4rem; }
+    .beitritt-field label, .beitritt-form legend { font-weight: 600; }
+    .beitritt-field input {
+      width: 100%; padding: 0.8rem 1rem; border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 10px; background: rgba(255,255,255,0.05);
+      color: var(--color-text); font: inherit; color-scheme: dark;
+    }
+    .beitritt-field input:focus-visible, .beitritt-form input:focus-visible {
+      outline: 2px solid var(--color-primary-light); outline-offset: 2px;
+    }
+    .beitritt-form fieldset { border: 0; padding: 0; margin: 0; }
+    .beitritt-options { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin-top: 0.6rem; }
+    .beitritt-options label, .beitritt-confirm { display: flex; align-items: flex-start; gap: 0.5rem; }
+    .beitritt-form button { justify-self: start; cursor: pointer; font: inherit; }
+    @media (max-width: 600px) { .beitritt-form-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
 <header class="site-header">
@@ -55,6 +74,7 @@
           Du möchtest Teil der Fischer-Gemeinschaft am Bodensee werden?
           Hier findest du alle Informationen zum Beitritt in den Fischer-Verein Arbon.
         </p>
+        <p><a class="btn btn-primary" href="#beitrittsgesuch">Online beitreten</a></p>
       </div>
     </section>
 
@@ -133,6 +153,10 @@
                 <td style="padding: 0.75rem 0; text-align: right;"><strong>CHF 100.–</strong> / pro Jahr</td>
               </tr>
               <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                <td style="padding: 0.75rem 0;"><strong>Aktivmitglied AHV</strong></td>
+                <td style="padding: 0.75rem 0; text-align: right;"><strong>CHF 90.–</strong> / pro Jahr</td>
+              </tr>
+              <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
                 <td style="padding: 0.75rem 0;"><strong>Passivmitglied</strong></td>
                 <td style="padding: 0.75rem 0; text-align: right;"><strong>CHF 50.–</strong> / pro Jahr</td>
               </tr>
@@ -150,6 +174,10 @@
                 <td style="padding: 0.75rem 0;"><strong>Aktivmitglied</strong></td>
                 <td style="padding: 0.75rem 0; text-align: right;"><strong>CHF 50.–</strong> / einmalig</td>
               </tr>
+              <tr>
+                <td style="padding: 0.75rem 0;"><strong>Aktivmitglied AHV</strong></td>
+                <td style="padding: 0.75rem 0; text-align: right;"><strong>CHF 40.–</strong> / einmalig</td>
+              </tr>
             </table>
             <p class="meta" style="margin-top: 1rem;">
               Die Beitrittsgebühr wird einmalig bei der Aufnahme fällig.
@@ -166,13 +194,89 @@
         
         <div class="card" style="margin-top: 1.5rem;">
           <ol style="line-height: 1.8;">
-            <li><strong>Kontaktaufnahme:</strong> Nimm Kontakt mit dem Vorstand auf per E-Mail oder Telefon.</li>
-            <li><strong>Beitrittsformular:</strong> Du erhältst das Beitrittsformular zugeschickt.</li>
-            <li><strong>Formular einreichen:</strong> Fülle das Formular aus und sende es an den Vorstand.</li>
+            <li><strong>Gesuch einreichen:</strong> Fülle das Online-Beitrittsgesuch aus und sende es ab.</li>
+            <li><strong>Prüfung:</strong> Der Vorstand prüft dein Gesuch und meldet sich bei dir.</li>
             <li><strong>Vorstellung:</strong> Bei Aktivmitgliedschaft: Kurze Vorstellung an der nächsten Mitgliederversammlung.</li>
             <li><strong>Abstimmung:</strong> Die Mitglieder stimmen über deine Aufnahme ab.</li>
             <li><strong>Bestätigung:</strong> Der Vorstand bestätigt deinen Beitritt schriftlich.</li>
           </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="beitrittsgesuch">
+      <div class="container">
+        <h2>Online-Beitrittsgesuch</h2>
+        <p>Fülle das Gesuch aus, um die Aufnahme in den Fischer-Verein Arbon zu beantragen. Felder mit * sind Pflichtfelder.</p>
+        <div class="card" style="margin-top: 1.5rem;">
+          <form class="beitritt-form" name="beitrittsgesuch" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/beitritt-danke.html">
+            <input type="hidden" name="form-name" value="beitrittsgesuch">
+            <p hidden><label>Dieses Feld leer lassen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+            <fieldset>
+              <legend>Gewünschte Mitgliedschaft *</legend>
+              <div class="beitritt-options">
+                <label><input type="radio" name="mitgliedschaft" value="Aktivfischer" required> Aktivfischer</label>
+                <label><input type="radio" name="mitgliedschaft" value="Jungfischer"> Jungfischer</label>
+                <label><input type="radio" name="mitgliedschaft" value="Passivmitglied"> Passivmitglied</label>
+              </div>
+            </fieldset>
+
+            <div>
+              <h3>Beiträge und Gebühren</h3>
+              <p><strong>Jahresbeiträge:</strong> Aktivmitglied CHF 100.–, Aktivmitglied AHV CHF 90.–, Jungfischer CHF 30.–, Passivmitglied CHF 50.–.</p>
+              <p><strong>Einmalige Beitrittsgebühr:</strong> Aktivmitglied CHF 50.–, Aktivmitglied AHV CHF 40.–. Die Gebühr wird bei der Aufnahme fällig.</p>
+            </div>
+
+            <div class="beitritt-form-grid">
+              <div class="beitritt-field">
+                <label for="beitritt-vorname">Vorname *</label>
+                <input id="beitritt-vorname" name="vorname" autocomplete="given-name" required>
+              </div>
+              <div class="beitritt-field">
+                <label for="beitritt-name">Name *</label>
+                <input id="beitritt-name" name="name" autocomplete="family-name" required>
+              </div>
+              <div class="beitritt-field">
+                <label for="beitritt-adresse">Adresse *</label>
+                <input id="beitritt-adresse" name="adresse" autocomplete="street-address" required>
+              </div>
+              <div class="beitritt-field">
+                <label for="beitritt-plz-ort">PLZ / Ort *</label>
+                <input id="beitritt-plz-ort" name="plz-ort" required>
+              </div>
+              <div class="beitritt-field">
+                <label for="beitritt-telefon">Telefon</label>
+                <input id="beitritt-telefon" name="telefon" type="tel" autocomplete="tel">
+              </div>
+              <div class="beitritt-field">
+                <label for="beitritt-mobile">Mobile *</label>
+                <input id="beitritt-mobile" name="mobile" type="tel" required>
+              </div>
+              <div class="beitritt-field">
+                <label for="beitritt-email">E-Mail *</label>
+                <input id="beitritt-email" name="email" type="email" autocomplete="email" required>
+              </div>
+              <div class="beitritt-field">
+                <label for="beitritt-geburtsdatum">Geburtsdatum *</label>
+                <input id="beitritt-geburtsdatum" name="geburtsdatum" type="date" autocomplete="bday" required>
+              </div>
+              <div class="beitritt-field">
+                <label for="beitritt-datum">Datum des Gesuchs *</label>
+                <input id="beitritt-datum" name="datum" type="date" required>
+              </div>
+              <div class="beitritt-field">
+                <label for="beitritt-unterschrift">Name als Bestätigung *</label>
+                <input id="beitritt-unterschrift" name="bestaetigung-name" required>
+              </div>
+            </div>
+            <label class="beitritt-confirm">
+              <input type="checkbox" name="bestaetigung" value="Ja" required>
+              <span>Ich beantrage die Mitgliedschaft und bestätige die Richtigkeit meiner Angaben. *</span>
+            </label>
+            <p class="meta">Deine Angaben werden zur Bearbeitung deines Beitrittsgesuchs über Netlify übermittelt. Weitere Informationen findest du in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+            <button type="submit" class="btn btn-primary">Beitrittsgesuch absenden</button>
+          </form>
         </div>
       </div>
     </section>
@@ -210,15 +314,10 @@
           <div class="card">
             <h3>Beitrittsformular</h3>
             <p>
-              Das Beitrittsformular kann per E-Mail angefordert oder direkt heruntergeladen werden.
+              Reiche dein Beitrittsgesuch direkt online ein.
             </p>
             <p style="margin-top: 1rem;">
-              <a class="btn btn-primary" href="assets/docs/beitrittsformular.pdf" target="_blank">
-                Beitrittsformular herunterladen (PDF)
-              </a>
-            </p>
-            <p class="meta" style="margin-top: 0.75rem;">
-              Falls das Formular noch nicht verfügbar ist, bitte per E-Mail anfordern.
+              <a class="btn btn-primary" href="#beitrittsgesuch">Zum Online-Beitrittsgesuch</a>
             </p>
           </div>
         </div>
