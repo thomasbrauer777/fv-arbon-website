@@ -343,6 +343,9 @@
 
   <script src="assets/js/main.js"></script>
   <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@18.4.2/lib/marked.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js"></script>
+  <script src="assets/js/news-content.js"></script>
   <script>
     if (window.netlifyIdentity) {
       window.netlifyIdentity.on("init", user => {
@@ -392,24 +395,14 @@
     }
 
     function parseMarkdownFile(text) {
-      const lines = text.split('\n');
+      const { frontmatter: lines, body } = newsContent.splitDocument(text);
       const frontmatter = {};
-      let inFrontmatter = false;
-      let bodyLines = [];
 
       for (let i = 0; i < lines.length; i++) {
-        if (lines[i].trim() === '---') {
-          inFrontmatter = !inFrontmatter;
-          continue;
-        }
-        if (inFrontmatter) {
-          const match = lines[i].match(/^(\w+):\s*(.+)$/);
-          if (match) {
-            let value = match[2].trim().replace(/^["']|["']$/g, '');
-            frontmatter[match[1]] = value;
-          }
-        } else if (lines[i].trim()) {
-          bodyLines.push(lines[i]);
+        const match = lines[i].match(/^(\w+):\s*(.+)$/);
+        if (match) {
+          let value = match[2].trim().replace(/^["']|["']$/g, '');
+          frontmatter[match[1]] = value;
         }
       }
       return {
@@ -417,7 +410,7 @@
         date: frontmatter.date || '',
         category: frontmatter.category || 'Allgemein',
         teaser: frontmatter.teaser || '',
-        body: bodyLines.join('\n'),
+        body,
         image: frontmatter.image || '',
         published: frontmatter.published !== 'false'
       };
@@ -458,7 +451,7 @@
         ${news.image ? `<img src="${news.image}" alt="${news.title}" style="width: 100%; max-height: 400px; object-fit: cover; border-radius: 10px; margin-bottom: 1.5rem;">` : ''}
         <small style="color: #005288;">${new Date(news.date).toLocaleDateString('de-CH')} – ${news.category}</small>
         <h2 style="margin: 0.5rem 0 1rem;">${news.title}</h2>
-        <div style="line-height: 1.6;">${news.body.replace(/\n/g, '<br>')}</div>
+        <div class="news-article-body">${newsContent.renderMarkdown(news.body)}</div>
       `;
       modal.style.display = "flex";
       document.body.style.overflow = "hidden";
