@@ -483,7 +483,7 @@
         const d = new Date(ev.start.dateTime || ev.start.date);
         const item = document.createElement("div");
         item.className = "timeline-item";
-        item.innerHTML = `<div class="timeline-date">${d.getDate()}.${d.getMonth()+1}.</div>
+        item.innerHTML = `<div class="timeline-date">${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}</div>
                           <div class="timeline-content"><h3>${ev.summary}</h3></div>`;
         t.appendChild(item);
       });
