@@ -3,3 +3,6 @@ assets/img/news/newsletter/.DS_Store
 assets/.DS_Store
 assets/img/.DS_Store
 content/.DS_Store
+node_modules/
+dist/
+.netlify/

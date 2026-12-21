@@ -1,0 +1,85 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { calculate } = require('../assets/js/fischerhaus-pricing');
+const { validate, sendReservation, handler } = require('../netlify/functions/submission-created');
+
+function application() {
+  return {
+    mitgliedsstatus: 'privat',
+    name: 'Anna Beispiel',
+    adresse: 'Seestrasse 1',
+    'plz-ort': '9320 Arbon',
+    telefon: '079 000 00 00',
+    email: 'anna@example.org',
+    anlassdatum: '2027-07-14',
+    anlass: 'Familienfeier',
+    personen: '10',
+    gedecke: '10',
+    verpflegung: 'Essen selbst in der Küche des FVA zubereiten',
+    kuechenbenutzung: 'mit',
+    preisaufstellung: calculate('privat', 'mit', 10),
+    'preis-akzeptiert': 'Ja',
+    'reglement-akzeptiert': 'Ja',
+    bestaetigungsort: 'Arbon',
+    bestaetigungsdatum: '2027-06-01',
+    bestaetigungsname: 'Anna Beispiel',
+  };
+}
+
+const smtp = {
+  SMTP_HOST: 'mail.example.org',
+  SMTP_PORT: '465',
+  SMTP_USER: 'sender@example.org',
+  SMTP_PASSWORD: 'test-password',
+  SMTP_FROM: 'sender@example.org',
+};
+
+test('externe Privatpersonen und Vereine haben dieselben Preise', () => {
+  for (const kitchen of ['ohne', 'mit']) {
+    assert.equal(calculate('privat', kitchen, 10), calculate('extern', kitchen, 10));
+  }
+  assert.match(calculate('privat', 'mit', 10), /CHF 460\.00$/);
+  assert.equal(calculate('privat', 'mit', 61), null);
+});
+
+test('prüft Einwilligungen, Preis und Küchenbenutzung serverseitig', () => {
+  assert.equal(validate(application()).eventDate, '14.07.2027');
+  assert.throws(() => validate({ ...application(), 'preis-akzeptiert': '' }), /Pflichtfeld/);
+  assert.throws(() => validate({ ...application(), preisaufstellung: 'CHF 1.00' }), /Kostenübersicht/);
+  assert.throws(() => validate({ ...application(), kuechenbenutzung: 'ohne' }), /Küchenbenutzung/);
+  assert.throws(() => validate({ ...application(), email: 'a@example.org,b@example.org' }), /E-Mail/);
+  assert.throws(() => validate({ ...application(), anlassdatum: '2027-02-30' }), /Datum/);
+  assert.throws(() => validate({ ...application(), mitgliedsstatus: 'extern' }), /verein/);
+});
+
+test('erstellt eine E-Mail an beide Empfänger mit beiden PDF-Anhängen', async () => {
+  let message;
+  await sendReservation(application(), smtp, (configuration) => {
+    assert.equal(configuration.secure, true);
+    assert.equal(configuration.requireTLS, true);
+    return { sendMail: async (mail) => { message = mail; return { rejected: [] }; } };
+  });
+  assert.deepEqual(message.to, ['praesident@fv-arbon.ch', 'anna@example.org']);
+  assert.match(message.text, /erst durch ausdrückliche Freigabe des Vereins bindend/);
+  assert.match(message.text, /CHF 460\.00/);
+  assert.deepEqual(message.attachments.map((file) => file.filename), [
+    'Reservationsanfrage-Fischerhaus.pdf',
+    'Benutzungsreglement-Fischerhaus.pdf',
+  ]);
+  for (const attachment of message.attachments) {
+    assert.equal(attachment.content.subarray(0, 5).toString(), '%PDF-');
+  }
+});
+
+test('meldet fehlende Zugangsdaten und abgelehnte Empfänger', async () => {
+  await assert.rejects(sendReservation(application(), {}), /SMTP-Konfiguration/);
+  await assert.rejects(
+    sendReservation(application(), smtp, () => ({ sendMail: async () => ({ rejected: ['anna@example.org'] }) })),
+    /Empfänger abgelehnt/,
+  );
+});
+
+test('ignoriert Einsendungen anderer Netlify-Formulare', async () => {
+  const result = await handler({ body: JSON.stringify({ payload: { form_name: 'kontakt' } }) });
+  assert.equal(result.statusCode, 200);
+});

@@ -5,6 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fischerhaus – Fischer-Verein Arbon</title>
   <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .reservation-form { display: grid; gap: 1.25rem; max-width: 760px; }
+    .reservation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+    .reservation-field { display: flex; flex-direction: column; gap: 0.4rem; }
+    .reservation-field label { font-weight: 600; }
+    .reservation-field input, .reservation-field select, .reservation-field textarea {
+      width: 100%; padding: 0.8rem 1rem; border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 10px; background: #19263a; color: var(--color-text); font: inherit; color-scheme: dark;
+    }
+    .reservation-field textarea { min-height: 100px; resize: vertical; }
+    .reservation-form input:focus-visible, .reservation-form select:focus-visible,
+    .reservation-form textarea:focus-visible, .reservation-form button:focus-visible {
+      outline: 2px solid var(--color-primary-light); outline-offset: 2px;
+    }
+    .reservation-confirm { display: flex; align-items: flex-start; gap: 0.5rem; }
+    .reservation-price { padding: 1rem; border: 1px solid var(--color-primary-light); border-radius: 10px; }
+    .reservation-price p { margin: 0.35rem 0; }
+    .reservation-form button { justify-self: start; cursor: pointer; font: inherit; }
+    .reservation-form button:disabled { opacity: 0.5; cursor: not-allowed; }
+    [hidden] { display: none !important; }
+    @media (max-width: 600px) { .reservation-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -108,11 +130,146 @@
         <a class="btn btn-primary" href="assets/docs/Benutzungsreglement-Fischerhaus.pdf" target="_blank">
           Benutzungsreglement Fischerhaus (PDF)
         </a>
+        <p style="margin-top: 1rem;"><a class="btn btn-secondary" href="#reservation">Online-Reservationsanfrage</a></p>
       </div>
     </div>
   </div>
 </section>
 
+    <section class="section section-alt" id="reservation">
+      <div class="container">
+        <h2>Fischerhaus online anfragen</h2>
+        <p><strong>Diese Anfrage ist keine verbindliche Miete. Die Miete wird erst durch ausdrückliche Freigabe des Vereins bindend.</strong> Anfragen sind gemäss Reglement mindestens drei Wochen vor dem Anlass einzureichen. Felder mit * sind Pflichtfelder.</p>
+        <div class="card" style="margin-top: 1.5rem;">
+          <form class="reservation-form" name="fischerhaus-reservation" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/fischerhaus-danke.html">
+            <input type="hidden" name="form-name" value="fischerhaus-reservation">
+            <input type="hidden" name="preisaufstellung" id="reservation-preisaufstellung">
+            <p hidden><label>Dieses Feld leer lassen: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+            <h3>Mietkategorie und Angaben zur Person</h3>
+            <div class="reservation-grid">
+              <div class="reservation-field">
+                <label for="reservation-status">Mietkategorie *</label>
+                <select id="reservation-status" name="mitgliedsstatus" required>
+                  <option value="">Bitte wählen</option>
+                  <option value="aktiv">Aktivmitglied</option>
+                  <option value="passiv">Passivmitglied</option>
+                  <option value="wirt">Wirt / Wirtsleute FVA</option>
+                  <option value="extern">Externer Verein</option>
+                  <option value="privat">Externe Privatperson</option>
+                </select>
+              </div>
+              <div class="reservation-field">
+                <label for="reservation-name">Name / Vorname *</label>
+                <input id="reservation-name" name="name" autocomplete="name" maxlength="200" required>
+              </div>
+              <div class="reservation-field" id="reservation-verein-gruppe" hidden>
+                <label for="reservation-verein">Name des externen Vereins *</label>
+                <input id="reservation-verein" name="verein" maxlength="200">
+              </div>
+              <div class="reservation-field" id="reservation-funktion-gruppe" hidden>
+                <label for="reservation-funktion">Funktion im externen Verein *</label>
+                <input id="reservation-funktion" name="funktion" maxlength="200">
+              </div>
+              <div class="reservation-field">
+                <label for="reservation-adresse">Strasse / Nr. *</label>
+                <input id="reservation-adresse" name="adresse" autocomplete="street-address" maxlength="200" required>
+              </div>
+              <div class="reservation-field">
+                <label for="reservation-ort">PLZ / Ort *</label>
+                <input id="reservation-ort" name="plz-ort" maxlength="200" required>
+              </div>
+              <div class="reservation-field">
+                <label for="reservation-telefon">Telefon *</label>
+                <input id="reservation-telefon" name="telefon" type="tel" autocomplete="tel" maxlength="200" required>
+              </div>
+              <div class="reservation-field">
+                <label for="reservation-email">E-Mail *</label>
+                <input id="reservation-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+              </div>
+            </div>
+
+            <h3>Details zum Anlass</h3>
+            <div class="reservation-grid">
+              <div class="reservation-field">
+                <label for="reservation-datum">Datum des Anlasses *</label>
+                <input id="reservation-datum" name="anlassdatum" type="date" required>
+              </div>
+              <div class="reservation-field">
+                <label for="reservation-anlass">Art des Anlasses *</label>
+                <input id="reservation-anlass" name="anlass" maxlength="200" required>
+              </div>
+              <div class="reservation-field">
+                <label for="reservation-personen">Anzahl Personen (max. 60) *</label>
+                <input id="reservation-personen" name="personen" type="number" min="1" max="60" step="1" required>
+              </div>
+              <div class="reservation-field">
+                <label for="reservation-gedecke">Anzahl Gedecke *</label>
+                <input id="reservation-gedecke" name="gedecke" type="number" min="1" max="60" step="1" required>
+              </div>
+              <div class="reservation-field" style="grid-column: 1 / -1;">
+                <label for="reservation-verpflegung">Verpflegung *</label>
+                <select id="reservation-verpflegung" name="verpflegung" required>
+                  <option value="">Bitte wählen</option>
+                  <option value="Essen selbst in der Küche des FVA zubereiten">Essen selbst in der Küche des FVA zubereiten</option>
+                  <option value="Essen durch Partyservice">Essen durch Partyservice (Direktauftrag)</option>
+                  <option value="Essen und Geschirr durch Partyservice">Essen und Geschirr, Gläser und Besteck durch Partyservice (Direktauftrag)</option>
+                </select>
+              </div>
+              <div class="reservation-field" style="grid-column: 1 / -1;">
+                <label for="reservation-kueche">Küchenbenutzung für Gedecke *</label>
+                <select id="reservation-kueche" name="kuechenbenutzung" required>
+                  <option value="">Bitte wählen</option>
+                  <option value="ohne">Ohne Küchenbenutzung</option>
+                  <option value="mit">Mit Küchenbenutzung</option>
+                </select>
+                <span class="meta">Bei eigener Zubereitung wird die Küchenbenutzung ausgewählt und berechnet.</span>
+              </div>
+            </div>
+            <div class="reservation-field">
+              <label for="reservation-bemerkungen">Bemerkungen / Wünsche</label>
+              <textarea id="reservation-bemerkungen" name="bemerkungen" maxlength="1500"></textarea>
+            </div>
+            <div class="reservation-field">
+              <label for="reservation-rechnung">Abweichende Rechnungsadresse</label>
+              <textarea id="reservation-rechnung" name="rechnungsadresse" maxlength="1500"></textarea>
+            </div>
+
+            <div class="reservation-price" aria-live="polite">
+              <h3>Kostenübersicht</h3>
+              <p id="reservation-preis">Bitte Mietkategorie, Küchenbenutzung und Anzahl Gedecke wählen.</p>
+              <p>Zusätzlich können insbesondere Verpflegung, Getränke, Zapfengeld, Holz, Gas, zusätzliche Reinigung, Schäden oder ein Depot gemäss Reglement anfallen. Die definitive Rechnung wird nach dem Anlass erstellt.</p>
+              <p>Für externe Vereine und Privatpersonen werden CHF 3.– ohne bzw. CHF 5.– mit Küchenbenutzung pro Gedeck berechnet. Punkt 15 des Reglements nennt diese Beträge für externe Vereine; die Tabelle auf Seite 1 enthält abweichende Beträge.</p>
+            </div>
+            <label class="reservation-confirm">
+              <input id="reservation-preis-akzeptiert" type="checkbox" name="preis-akzeptiert" value="Ja" required>
+              <span>Ich akzeptiere die angezeigte Kostenübersicht und die möglichen zusätzlichen Kosten. *</span>
+            </label>
+            <label class="reservation-confirm">
+              <input type="checkbox" name="reglement-akzeptiert" value="Ja" required>
+              <span>Ich habe das <a href="assets/docs/Benutzungsreglement-Fischerhaus.pdf" target="_blank" rel="noopener noreferrer">Benutzungsreglement (PDF)</a> gelesen und akzeptiere es. *</span>
+            </label>
+            <div class="reservation-grid">
+              <div class="reservation-field">
+                <label for="reservation-bestaetigungsort">Ort *</label>
+                <input id="reservation-bestaetigungsort" name="bestaetigungsort" maxlength="200" required>
+              </div>
+              <div class="reservation-field">
+                <label for="reservation-bestaetigungsdatum">Datum der Anfrage *</label>
+                <input id="reservation-bestaetigungsdatum" name="bestaetigungsdatum" type="date" required>
+              </div>
+              <div class="reservation-field">
+                <label for="reservation-bestaetigungsname">Name als Bestätigung *</label>
+                <input id="reservation-bestaetigungsname" name="bestaetigungsname" maxlength="200" required>
+              </div>
+            </div>
+            <p class="meta">Deine Angaben werden zur Bearbeitung der Reservationsanfrage über Netlify verarbeitet und per E-Mail über Hoststar an dich und den Präsidenten gesendet. Weitere Informationen findest du in der <a href="datenschutz.html">Datenschutzerklärung</a>. Der Hausobmann informiert dich über eine gegebenenfalls erforderliche Unterzeichnung der Vereinbarung.</p>
+            <noscript><p>Für die Preisberechnung und das Absenden ist JavaScript erforderlich. Bitte kontaktiere andernfalls den Hausobmann.</p></noscript>
+            <button type="submit" class="btn btn-primary" id="reservation-submit" disabled>Reservationsanfrage absenden</button>
+          </form>
+        </div>
+      </div>
+    </section>
 
     <!-- Kalender Fischerhaus (Reservationen / Belegung) -->
     <section class="section" id="kalender-fischerhaus">
@@ -205,5 +362,7 @@
   </footer>
 
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/fischerhaus-pricing.js"></script>
+  <script src="assets/js/fischerhaus-reservation.js"></script>
 </body>
 </html>
