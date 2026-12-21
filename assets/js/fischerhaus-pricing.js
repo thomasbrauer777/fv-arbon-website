@@ -3,10 +3,10 @@
 
   function breakdown(status, kitchen, count) {
     if (!Object.hasOwn(rents, status) || !['mit', 'ohne'].includes(kitchen) ||
-        !Number.isInteger(count) || count < 1 || count > 60) return null;
+        !Number.isInteger(count) || count < 0 || count > 60 || (count === 0 && kitchen !== 'ohne')) return null;
 
     const external = status === 'extern' || status === 'privat';
-    const unitPrice = external ? (kitchen === 'mit' ? 5 : 3) : (kitchen === 'mit' ? 3 : 1.5);
+    const unitPrice = count === 0 ? 0 : external ? (kitchen === 'mit' ? 5 : 3) : (kitchen === 'mit' ? 3 : 1.5);
     const rent = rents[status];
     return { rent, cleaning: 100, disposal: 10, count, unitPrice, total: rent + 110 + unitPrice * count };
   }

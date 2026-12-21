@@ -9,6 +9,8 @@
   const priceAccepted = document.getElementById('reservation-preis-akzeptiert');
   const requestDate = document.getElementById('reservation-bestaetigungsdatum');
   const submit = document.getElementById('reservation-submit');
+  let noFoodSelected = false;
+  let previousSettings = '';
 
   function updateRequestDate() {
     const parts = new Intl.DateTimeFormat('en-CA', {
@@ -21,9 +23,24 @@
   function updatePrice() {
     priceAccepted.checked = false;
     const selfCatering = catering.value === 'Essen selbst in der Küche des FVA zubereiten';
-    kitchen.querySelector('option[value=""]').disabled = selfCatering;
+    const noFood = catering.value === 'Keine Küchenbenutzung / ohne Essen';
+    kitchen.querySelector('option[value=""]').disabled = selfCatering || noFood;
     kitchen.querySelector('option[value="ohne"]').disabled = selfCatering;
+    kitchen.querySelector('option[value="mit"]').disabled = noFood;
     if (selfCatering) kitchen.value = 'mit';
+    if (noFood) kitchen.value = 'ohne';
+
+    if (noFood && !noFoodSelected) {
+      previousSettings = settings.value;
+      settings.min = '0';
+      settings.value = '0';
+      settings.readOnly = true;
+    } else if (!noFood && noFoodSelected) {
+      settings.min = '1';
+      settings.value = previousSettings;
+      settings.readOnly = false;
+    }
+    noFoodSelected = noFood;
 
     const externalClub = status.value === 'extern';
     for (const id of ['verein', 'funktion']) {

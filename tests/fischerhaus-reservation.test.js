@@ -71,6 +71,34 @@ test('stellt die Kostenpositionen und den Gesamtbetrag einzeln dar', () => {
   ]);
 });
 
+test('ohne Essen und Küchenbenutzung werden keine Gedecke berechnet', async () => {
+  for (const category of ['aktiv', 'passiv', 'wirt', 'extern', 'privat']) {
+    const price = breakdown(category, 'ohne', 0);
+    assert.equal(price.unitPrice, 0);
+    assert.equal(price.total, price.rent + 110);
+    assert.deepEqual(lines(price)[3], { label: '0 Gedecke à CHF 0.00', value: 'CHF 0.00' });
+  }
+  assert.equal(calculate('privat', 'mit', 0), null);
+  const data = {
+    ...application(),
+    verpflegung: 'Keine Küchenbenutzung / ohne Essen',
+    kuechenbenutzung: 'ohne',
+    gedecke: '0',
+    preisaufstellung: calculate('privat', 'ohne', 0),
+  };
+  const reservation = validate(data);
+  assert.equal(reservation.settings, 0);
+  assert.equal(reservation.kitchen, 'Ohne Küchenbenutzung');
+  assert.match(reservation.summary, /CHF 410\.00$/);
+  assert.throws(() => validate({ ...data, gedecke: '1' }), /Anzahl/);
+  assert.throws(() => validate({ ...data, kuechenbenutzung: 'mit' }), /Küchenbenutzung/);
+  assert.throws(() => validate({ ...data, verpflegung: 'Essen durch Partyservice' }), /Anzahl/);
+  let message;
+  await sendReservation(data, smtp, () => ({ sendMail: async (mail) => { message = mail; return { rejected: [] }; } }));
+  assert.match(message.text, /0 Gedecke à CHF 0\.00: CHF 0\.00/);
+  assert.equal(message.attachments[0].content.subarray(0, 5).toString(), '%PDF-');
+});
+
 test('prüft Einwilligungen, Preis und Küchenbenutzung serverseitig', () => {
   assert.equal(validate(application()).eventDate, '14.07.2027');
   assert.throws(() => validate({ ...application(), 'preis-akzeptiert': '' }), /Pflichtfeld/);

@@ -6,10 +6,12 @@ const { breakdown, calculate, lines } = require('../../assets/js/fischerhaus-pri
 const formName = 'fischerhaus-reservation';
 const president = 'praesident@fv-arbon.ch';
 const selfCatering = 'Essen selbst in der Küche des FVA zubereiten';
+const noFood = 'Keine Küchenbenutzung / ohne Essen';
 const cateringOptions = [
   selfCatering,
   'Essen durch Partyservice',
   'Essen und Geschirr durch Partyservice',
+  noFood,
 ];
 const categories = {
   aktiv: 'Aktivmitglied',
@@ -43,9 +45,9 @@ function dateField(data, name) {
   return value.split('-').reverse().join('.');
 }
 
-function countField(data, name) {
+function countField(data, name, min = 1) {
   const value = field(data, name);
-  if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 60) {
+  if (!/^\d+$/.test(value) || Number(value) < min || Number(value) > 60) {
     throw new Error(`Ungültige Anzahl: ${name}`);
   }
   return Number(value);
@@ -57,10 +59,12 @@ function validate(data) {
   if (!Object.hasOwn(categories, category)) throw new Error('Ungültige Mietkategorie');
   const kitchen = field(data, 'kuechenbenutzung');
   const catering = field(data, 'verpflegung');
-  if (!cateringOptions.includes(catering) || (catering === selfCatering && kitchen !== 'mit')) {
+  if (!cateringOptions.includes(catering) || (catering === selfCatering && kitchen !== 'mit') ||
+      (catering === noFood && kitchen !== 'ohne')) {
     throw new Error('Ungültige Verpflegung oder Küchenbenutzung');
   }
-  const settings = countField(data, 'gedecke');
+  const settings = countField(data, 'gedecke', catering === noFood ? 0 : 1);
+  if (catering === noFood && settings !== 0) throw new Error('Ungültige Anzahl: gedecke');
   const summary = calculate(category, kitchen, settings);
   if (!summary || field(data, 'preisaufstellung', { max: 500 }) !== summary) {
     throw new Error('Kostenübersicht stimmt nicht überein');
@@ -108,7 +112,7 @@ async function makePdf(data) {
     doc.moveDown(0.5).fontSize(11).text(disclaimer);
     doc.moveDown().fontSize(13).text('Mietkategorie und persönliche Angaben');
     doc.font('Helvetica').fontSize(10);
-    const line = (label, value) => doc.text(`${label}: ${value || '–'}`);
+    const line = (label, value) => doc.text(`${label}: ${value === '' || value == null ? '–' : value}`);
     line('Mietkategorie', data.category);
     line('Name / Vorname', data.name);
     if (data.club) line('Externer Verein', data.club);
