@@ -20,7 +20,7 @@ const categories = {
 };
 const disclaimer = 'Die Miete wird erst durch ausdrückliche Freigabe des Vereins bindend. Diese Anfrage ist keine bestätigte Reservation.';
 const extras = 'Zusätzlich können Verpflegung, Getränke, Zapfengeld, Holz, Gas, zusätzliche Reinigung, Schäden oder ein Depot gemäss Reglement anfallen. Die definitive Rechnung wird nach dem Anlass erstellt.';
-const externalPriceNote = 'Für externe Vereine und Privatpersonen werden CHF 3.00 ohne bzw. CHF 5.00 mit Küchenbenutzung pro Gedeck berechnet. Punkt 15 des Reglements nennt diese Beträge für externe Vereine; die Tabelle auf Seite 1 enthält abweichende Beträge.';
+const externalPriceNote = 'Für externe Vereine und Privatpersonen werden CHF 3.00 ohne bzw. CHF 5.00 mit Küchenbenutzung pro Gedeck berechnet.';
 
 function field(data, name, { required = true, max = 200 } = {}) {
   const value = data[name];
