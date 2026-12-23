@@ -28,6 +28,12 @@
     .reservation-price-total { border-top: 1px solid rgba(255,255,255,0.2); margin-top: 0.4rem; padding-top: 0.6rem; font-weight: 700; }
     .reservation-form button { justify-self: start; cursor: pointer; font: inherit; }
     .reservation-form button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .fischerhaus-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 1rem; }
+    .fischerhaus-gallery figure { margin: 0; max-width: 180px; }
+    .fischerhaus-gallery a { display: block; border-radius: 10px; overflow: hidden; }
+    .fischerhaus-gallery a:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 3px; }
+    .fischerhaus-gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+    .fischerhaus-gallery figcaption { margin-top: 0.5rem; color: var(--color-muted); }
     [hidden] { display: none !important; }
     @media (max-width: 600px) { .reservation-grid { grid-template-columns: 1fr; } }
   </style>
@@ -139,6 +145,43 @@
     </div>
   </div>
 </section>
+
+    <section class="section section-alt" id="fischerhaus-bilder">
+      <div class="container">
+        <h2>Einblicke ins Fischerhaus</h2>
+        <p>Ein Klick auf ein Bild öffnet die grössere Ansicht.</p>
+        <div class="fischerhaus-gallery">
+          <figure>
+            <a href="assets/img/fischerhaus/aussen-seite.jpg"><img src="assets/img/fischerhaus/aussen-seite.jpg" alt="Seitenansicht des Fischerhauses mit Eingang" loading="lazy" width="1800" height="1350"></a>
+            <figcaption>Fischerhaus von aussen</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/img/fischerhaus/aussen-eingang.jpg"><img src="assets/img/fischerhaus/aussen-eingang.jpg" alt="Eingang und Vorderseite des Fischerhauses" loading="lazy" width="1800" height="1350"></a>
+            <figcaption>Der Eingang</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/img/fischerhaus/innen-gemeinschaft.jpg"><img src="assets/img/fischerhaus/innen-gemeinschaft.jpg" alt="Geselliges Essen im Fischerhaus" loading="lazy" width="1800" height="1350"></a>
+            <figcaption>Geselligkeit im Fischerhaus</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/img/fischerhaus/innen-vortrag.jpg"><img src="assets/img/fischerhaus/innen-vortrag.jpg" alt="Vortrag mit Beamer im Fischerhaus" loading="lazy" width="1800" height="1350"></a>
+            <figcaption>Platz für Vorträge</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/img/fischerhaus/aussen-sitzplatz.jpg"><img src="assets/img/fischerhaus/aussen-sitzplatz.jpg" alt="Gesellige Runde am Sitzplatz draussen" loading="lazy" width="1800" height="1350"></a>
+            <figcaption>Geselligkeit im Freien</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/img/fischerhaus/aussen-anlass.jpg"><img src="assets/img/fischerhaus/aussen-anlass.jpg" alt="Besucherinnen und Besucher vor dem Fischerhaus" loading="lazy" width="1800" height="1350"></a>
+            <figcaption>Ein Anlass vor dem Fischerhaus</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/img/fischerhaus/innen-anlass.jpg"><img src="assets/img/fischerhaus/innen-anlass.jpg" alt="Veranstaltung im Innenraum des Fischerhauses" loading="lazy" width="1800" height="1350"></a>
+            <figcaption>Veranstaltung im Innenraum</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
 
     <section class="section section-alt" id="reservation">
       <div class="container">
